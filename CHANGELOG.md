@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.2.0
+
+### Minor Changes
+
+- 867f2c0: `enableInteraction` now applies to embedded canvases and popover previews only: a canvas page can always be panned and zoomed, as it is the canvas. One embed can differ from the option with a word after `|`: `![[board.canvas|static]]` or `![[board.canvas|interactive]]` (Obsidian ignores it). Opening the canvas page's sidebar no longer pushes part of the canvas off the screen: the canvas gets narrower and fits again, unless you moved it.
+
+### Patch Changes
+
+- 3047045: Text nodes no longer show a blank line between paragraphs, headings and list items. Their content kept every line break of the HTML (`white-space: pre-wrap`), also those between blocks. Markdown rendered with the site's plugins, which turn line breaks into `<br>` as Obsidian does, now wraps normally. Basic Markdown (`textNodeMarkdown: basic`) and plain text keep their own line breaks.
+
 ## 1.1.7
 
 ### Patch Changes
