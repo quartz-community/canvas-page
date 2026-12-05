@@ -266,12 +266,18 @@ function renderNode(
       const html = tree
         ? finishNodeContent(structuredClone(tree), node.id, rctx)
         : basic && scopeHtmlIds(basic, rctx.scopeFor(`node-${node.id}`));
+      // The site's Markdown plugins turn line breaks into <br> (Obsidian's default); basic
+      // Markdown and plain text keep them as written (`white-space: pre-wrap`).
+      const keepsLineBreaks = !tree;
       return (
         <div class="canvas-node canvas-node-text" data-node-id={node.id} style={styleStr}>
           {html ? (
-            <div class="canvas-node-content" dangerouslySetInnerHTML={{ __html: html }} />
+            <div
+              class={`canvas-node-content${keepsLineBreaks ? " keeps-line-breaks" : ""}`}
+              dangerouslySetInnerHTML={{ __html: html }}
+            />
           ) : (
-            <div class="canvas-node-content">{node.text}</div>
+            <div class="canvas-node-content keeps-line-breaks">{node.text}</div>
           )}
         </div>
       );

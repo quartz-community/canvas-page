@@ -65,7 +65,9 @@
 }
 
 .canvas-node-text {
-  .canvas-node-content {
+  // basic Markdown and plain text; Markdown rendered with the site's plugins has <br>s, and
+  // pre-wrap would add a blank line between its blocks (canvas-page#2)
+  .canvas-node-content.keeps-line-breaks {
     white-space: pre-wrap;
   }
 }
