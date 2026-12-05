@@ -36,19 +36,20 @@ ExternalPlugin.CanvasPage({
 - **Link nodes**: Reference external URLs.
 - **Group nodes**: Visual grouping containers with optional labels and background colors.
 - **Edges**: SVG connections between nodes with optional labels, arrow markers, and colors. Supports all four sides and both preset colors (1–6) and custom hex colors.
+- **Static or interactive embeds**: An embedded canvas follows `enableInteraction`; the word `static` or `interactive` after `|` overrides it for one embed (`![[board.canvas|static]]`), like the words images take as style flags. Obsidian ignores the word. A canvas page can always be panned and zoomed.
 - **Canvas frame**: Canvas pages use the plugin's own fullscreen `canvas` page frame with a togglable left sidebar (set `layout.byPageType.canvas.template: default` for the standard three-column layout). Embedded canvases get a fullscreen toggle button instead.
 - **Preset colors**: Six preset colors (red, orange, yellow, green, cyan, purple) plus custom hex colors for nodes and edges.
 
 ## Configuration
 
-| Option              | Type                | Default  | Description                                                                                                                                                                            |
-| ------------------- | ------------------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `enableInteraction` | `boolean`           | `true`   | Whether to enable pan and zoom interaction on the canvas (`false` also hides the zoom buttons).                                                                                        |
-| `initialZoom`       | `number`            | `1`      | The zoom the canvas opens at, relative to the view that fits the whole canvas: `1` shows it all, `2` opens twice as close. Kept within `minZoom` and `maxZoom`.                        |
-| `minZoom`           | `number`            | `0.1`    | The minimum zoom level allowed when zooming out.                                                                                                                                       |
-| `maxZoom`           | `number`            | `5`      | The maximum zoom level allowed when zooming in.                                                                                                                                        |
-| `wheelBehavior`     | `"pan" \| "zoom"`   | `"pan"`  | What the mouse wheel / two-finger scroll does. `"pan"` moves the canvas like Obsidian (Shift + wheel: sideways); Ctrl/Cmd + wheel and pinching zoom. `"zoom"`: the wheel always zooms. |
-| `textNodeMarkdown`  | `"site" \| "basic"` | `"site"` | How text nodes are rendered: with the site's Markdown plugins, or plain CommonMark + GFM (wikilinks and links to notes still resolved).                                                |
+| Option              | Type                | Default  | Description                                                                                                                                                                                                                                                 |
+| ------------------- | ------------------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `enableInteraction` | `boolean`           | `true`   | Whether embedded canvases (`![[board.canvas]]`) and popover previews can be panned and zoomed (`false` also hides their zoom buttons). Canvas pages always can. Override it per embed with `![[board.canvas\|static]]` or `![[board.canvas\|interactive]]`. |
+| `initialZoom`       | `number`            | `1`      | The zoom the canvas opens at, relative to the view that fits the whole canvas: `1` shows it all, `2` opens twice as close. Kept within `minZoom` and `maxZoom`.                                                                                             |
+| `minZoom`           | `number`            | `0.1`    | The minimum zoom level allowed when zooming out.                                                                                                                                                                                                            |
+| `maxZoom`           | `number`            | `5`      | The maximum zoom level allowed when zooming in.                                                                                                                                                                                                             |
+| `wheelBehavior`     | `"pan" \| "zoom"`   | `"pan"`  | What the mouse wheel / two-finger scroll does. `"pan"` moves the canvas like Obsidian (Shift + wheel: sideways); Ctrl/Cmd + wheel and pinching zoom. `"zoom"`: the wheel always zooms.                                                                      |
+| `textNodeMarkdown`  | `"site" \| "basic"` | `"site"` | How text nodes are rendered: with the site's Markdown plugins, or plain CommonMark + GFM (wikilinks and links to notes still resolved).                                                                                                                     |
 
 ## Documentation
 
