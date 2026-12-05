@@ -22,6 +22,21 @@
   &:active {
     cursor: grabbing;
   }
+
+  // an embed with `enableInteraction: false` or `|static`: a picture; touches scroll the page
+  &[data-interactive="false"] {
+    cursor: default;
+    touch-action: auto;
+
+    &:active {
+      cursor: default;
+    }
+  }
+
+  // the zoom buttons wait for the script, which knows whether the canvas is interactive
+  &:not([data-interactive="true"]) .canvas-zoom-group {
+    display: none;
+  }
 }
 
 .canvas-viewport {
@@ -354,6 +369,7 @@
 
 .page[data-frame="canvas"] .canvas-frame {
   position: relative;
+  box-sizing: border-box; // the open sidebar's padding narrows the canvas instead of widening it
   width: 100%;
   height: 100%;
   overflow: hidden;

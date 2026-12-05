@@ -1,4 +1,5 @@
 import { initialViewZoom } from "../../util/zoom";
+import { isInteractive } from "../../util/interaction";
 
 function initCanvas() {
   const containers = document.querySelectorAll(".canvas-container") as NodeListOf<HTMLElement>;
@@ -11,7 +12,14 @@ function initCanvas() {
     const viewport = container.querySelector(".canvas-viewport") as HTMLElement | null;
     if (!viewport) continue;
 
-    const enableInteraction = container.dataset.enableInteraction !== "false";
+    // the option applies to embeds and popovers; a canvas page can always be panned and zoomed
+    const embed = container.closest(".transclude");
+    const enableInteraction = isInteractive({
+      embedded: embed !== null || container.closest(".popover-inner") !== null,
+      alias: embed?.getAttribute("data-embed-alias"),
+      enableInteraction: container.dataset.enableInteraction !== "false",
+    });
+    container.dataset.interactive = String(enableInteraction);
 
     const minZoom = parseFloat(container.dataset.minZoom ?? "") || 0.1;
     const maxZoom = parseFloat(container.dataset.maxZoom ?? "") || 5;
@@ -266,18 +274,9 @@ function initCanvas() {
       ".canvas-sidebar-toggle",
     ) as HTMLButtonElement | null;
     if (frame && sidebarToggle) {
+      // the canvas gets narrower; the ResizeObserver below fits it again
       const toggleSidebar = () => {
-        const oldRect = container.getBoundingClientRect();
         frame.classList.toggle("canvas-sidebar-open");
-
-        requestAnimationFrame(() => {
-          const newRect = container.getBoundingClientRect();
-          const shiftX = newRect.left - oldRect.left;
-          panX += shiftX;
-          defaultPanX += shiftX;
-          applyTransform();
-          updateResetButton();
-        });
       };
 
       sidebarToggle.addEventListener("click", toggleSidebar);
@@ -285,6 +284,32 @@ function initCanvas() {
       cleanupFns.push(() => {
         sidebarToggle.removeEventListener("click", toggleSidebar);
       });
+    }
+
+    // When the canvas changes size (the page's sidebar opens, the window is resized), fit it
+    // again, unless the reader has moved it: then it stays where they put it.
+    if (typeof ResizeObserver !== "undefined") {
+      let lastWidth = container.clientWidth;
+      let lastHeight = container.clientHeight;
+      const observer = new ResizeObserver(() => {
+        const width = container.clientWidth;
+        const height = container.clientHeight;
+        if (width === lastWidth && height === lastHeight) return;
+        lastWidth = width;
+        lastHeight = height;
+        const atDefault =
+          Math.abs(zoom - defaultZoom) <= 0.001 &&
+          Math.abs(panX - defaultPanX) <= 1 &&
+          Math.abs(panY - defaultPanY) <= 1;
+        if (!atDefault) return;
+        centerViewport();
+        defaultZoom = zoom;
+        defaultPanX = panX;
+        defaultPanY = panY;
+        updateResetButton();
+      });
+      observer.observe(container);
+      cleanupFns.push(() => observer.disconnect());
     }
 
     const zoomInBtn = container.querySelector(".canvas-zoom-in") as HTMLButtonElement | null;

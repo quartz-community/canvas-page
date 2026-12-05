@@ -1182,7 +1182,7 @@ describe("canvas options", () => {
     ]);
   });
 
-  it("enableInteraction: false leaves out the zoom buttons, keeps the fullscreen toggle", () => {
+  it("renders the zoom buttons either way (the script shows them when the canvas is interactive)", () => {
     const classes = (opts?: CanvasPageOptions) =>
       findVnodes(
         renderPageBody(opts),
@@ -1196,7 +1196,12 @@ describe("canvas options", () => {
       "canvas-zoom-out",
       "canvas-fullscreen-toggle",
     ]);
-    expect(classes({ enableInteraction: false })).toEqual(["canvas-fullscreen-toggle"]);
+    expect(classes({ enableInteraction: false })).toEqual(classes());
+    const container = findVnodes(
+      renderPageBody({ enableInteraction: false }),
+      (p) => p.class === "canvas-container",
+    )[0]!;
+    expect(container.props["data-enable-interaction"]).toBe("false");
   });
 });
 
