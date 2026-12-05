@@ -818,6 +818,36 @@ describe("text node content on the canvas page", () => {
     }
   });
 
+  it("keeps line breaks as written only where Markdown didn't make them <br>s", () => {
+    const classes: Record<string, string> = {};
+    const walk = (node: unknown, nodeId?: string) => {
+      if (Array.isArray(node)) return node.forEach((n) => walk(n, nodeId));
+      if (!node || typeof node !== "object") return;
+      const props = (node as { props?: Record<string, unknown> }).props ?? {};
+      const id = (props["data-node-id"] as string | undefined) ?? nodeId;
+      const cls = props.class as string | undefined;
+      if (id && cls?.startsWith("canvas-node-content")) classes[id] = cls;
+      walk(props.children, id);
+    };
+    const data = {
+      ...canvasData({ site: { type: "root", children: [el("p", {}, [text("x")])] } }),
+      nodes: ["site", "basic", "plain"].map((id) => ({ id, type: "text", text: "x" })),
+      renderedTexts: { basic: renderCanvasText("x", "board.canvas" as FullSlug, []) },
+    };
+    walk(
+      CanvasBody()({
+        fileData: { slug: "board.canvas", canvasData: data } as unknown as QuartzPluginData,
+        allFiles,
+        cfg: {},
+      } as never),
+    );
+    expect(classes).toEqual({
+      site: "canvas-node-content",
+      basic: "canvas-node-content keeps-line-breaks",
+      plain: "canvas-node-content keeps-line-breaks",
+    });
+  });
+
   it("fills the embeds inside a file node's note and scopes its ids", () => {
     const withEmbed: HastRoot = {
       type: "root",

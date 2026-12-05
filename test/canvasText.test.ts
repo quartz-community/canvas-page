@@ -25,3 +25,23 @@ describe("text node wikilinks (basic Markdown)", () => {
     expect(render("[x](/notes/x)")).toBe('<p><a href="/notes/x">x</a></p>');
   });
 });
+
+describe("text node line breaks (basic Markdown)", () => {
+  it("writes no line break between blocks, which pre-wrap shows as a blank line", () => {
+    expect(render("one\n\ntwo")).toBe("<p>one</p><p>two</p>");
+    expect(render("# Title\n- a\n- b")).toBe("<h1>Title</h1><ul><li>a</li><li>b</li></ul>");
+  });
+
+  it("keeps line breaks inside a paragraph, also next to inline markup", () => {
+    expect(render("one\ntwo")).toBe("<p>one\ntwo</p>");
+    expect(render("**one**\n[two](https://example.com)")).toBe(
+      '<p><strong>one</strong>\n<a href="https://example.com">two</a></p>',
+    );
+  });
+
+  it("keeps code as written", () => {
+    expect(render("```\n<p>\n\n</p>\n```")).toBe(
+      "<pre><code>&lt;p&gt;\n\n&lt;/p&gt;\n</code></pre>",
+    );
+  });
+});

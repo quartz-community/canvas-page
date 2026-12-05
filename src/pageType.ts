@@ -58,13 +58,23 @@ function encodeHtmlAttr(value: string): string {
  * (`[Note](Note.md)`) are resolved against the site's slugs (shortest-path
  * match, like Obsidian) and rewritten relative to the canvas page.
  */
+// The line breaks micromark writes between block elements (`</p>\n<p>`). Text nodes keep their
+// own line breaks with `white-space: pre-wrap`, as in Obsidian, where these showed as an extra
+// blank line between paragraphs, list items and headings (canvas-page#2). Code is escaped, so
+// a tag after a line break is always markup.
+const BLOCK_TAG = "(?:p|h[1-6]|ul|ol|li|blockquote|pre|table|thead|tbody|tr|th|td|hr|div)";
+const BLOCK_NEWLINE = new RegExp(String.raw`>\n(?=<\/?${BLOCK_TAG}[\s>/])`, "g");
+export function collapseBlockNewlines(html: string): string {
+  return html.replace(BLOCK_NEWLINE, ">");
+}
+
 export function renderCanvasText(text: string, canvasSlug: FullSlug, allSlugs: FullSlug[]): string {
   const html = micromark(wikilinksToMarkdown(text), {
     extensions: [gfm()],
     htmlExtensions: [gfmHtml()],
   });
 
-  return html.replace(/<a href="([^"]*)"/g, (match, rawHref: string) => {
+  return collapseBlockNewlines(html).replace(/<a href="([^"]*)"/g, (match, rawHref: string) => {
     const href = decodeHtmlAttr(rawHref);
     if (!href || href.startsWith("#") || href.startsWith("/") || isAbsoluteURL(href)) {
       return match;
