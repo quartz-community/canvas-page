@@ -3,6 +3,8 @@ import type { ComponentChildren } from "preact";
 
 export const CanvasFrame: PageFrame = {
   name: "canvas",
+  // full screen: only the left sidebar beside the drawing (the layout report says so)
+  slots: ["left"],
   css: `
 .page[data-frame="canvas"] {
   max-width: none;
