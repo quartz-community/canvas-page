@@ -434,7 +434,7 @@ if (typeof document !== "undefined") {
   // Quartz 5.6+: a popover preview was added to the page (a canvas page, or a note embedding a
   // canvas). Only that preview is set up; earlier Quartz versions never fire the event.
   document.addEventListener("popover", (e) => {
-    const element = (e as CustomEvent<{ element?: unknown }>).detail?.element;
+    const element = e.detail?.element;
     if (element instanceof HTMLElement) initCanvas(element);
   });
 }
