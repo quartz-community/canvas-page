@@ -468,7 +468,7 @@ export default ((userOpts?: CanvasPageOptions) => {
 
     if (!canvasData) {
       return (
-        <article class="canvas-page popover-hint">
+        <article class="canvas-page">
           <p>No canvas data found.</p>
         </article>
       );
@@ -516,7 +516,7 @@ export default ((userOpts?: CanvasPageOptions) => {
     const maxZoom = opts.maxZoom ?? 5;
     const wheelBehavior = opts.wheelBehavior === "zoom" ? "zoom" : "pan";
     return (
-      <article class="canvas-page popover-hint">
+      <article class="canvas-page">
         <div
           class="canvas-container"
           data-enable-interaction={enableInteraction.toString()}
