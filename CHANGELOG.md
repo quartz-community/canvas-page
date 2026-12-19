@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.4
+
+### Patch Changes
+
+- be93745: Canvas pages have an h1 again: the page title, visually hidden (the canvas fills the screen). Search engines and screen readers use it; before, the page had none, unless a text node started with a heading.
+
 ## 1.2.3
 
 ### Patch Changes
