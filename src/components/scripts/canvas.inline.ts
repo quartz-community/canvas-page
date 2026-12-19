@@ -1,8 +1,9 @@
 import { initialViewZoom } from "../../util/zoom";
 import { isInteractive } from "../../util/interaction";
 
-function initCanvas() {
-  const containers = document.querySelectorAll(".canvas-container") as NodeListOf<HTMLElement>;
+/** Set up the canvases in `root`: the page on "nav"/"render", a popover preview on "popover". */
+function initCanvas(root: Document | HTMLElement = document) {
+  const containers = root.querySelectorAll(".canvas-container") as NodeListOf<HTMLElement>;
   if (containers.length === 0) return;
 
   for (const container of Array.from(containers)) {
@@ -430,4 +431,10 @@ if (typeof document !== "undefined") {
   };
   document.addEventListener("nav", handleCanvasInit);
   document.addEventListener("render", handleCanvasInit);
+  // Quartz 5.6+: a popover preview was added to the page (a canvas page, or a note embedding a
+  // canvas). Only that preview is set up; earlier Quartz versions never fire the event.
+  document.addEventListener("popover", (e) => {
+    const element = (e as CustomEvent<{ element?: unknown }>).detail?.element;
+    if (element instanceof HTMLElement) initCanvas(element);
+  });
 }

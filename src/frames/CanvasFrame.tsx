@@ -73,7 +73,9 @@ export const CanvasFrame: PageFrame = {
         <aside class="canvas-sidebar">
           {left.map((BodyComponent) => renderSlot(BodyComponent))}
         </aside>
-        <div class="canvas-stage">{renderSlot(Content)}</div>
+        {/* `popover-hint` here, not on the canvas body: the body is also embedded in notes, and a
+            nested hint is moved out of its embed in a preview */}
+        <div class="canvas-stage popover-hint">{renderSlot(Content)}</div>
       </div>
     );
   },
